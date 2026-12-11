@@ -653,13 +653,14 @@ export function decodeTS(options: DecodeTSOptions): TsStream {
                     downloadModuleInfo: moduleInfo,
                     dataEventId: data_event_id,
                 };
-                let moduleData = Buffer.concat(moduleInfo.blocks as Buffer[]);
-                moduleInfo.blocks = undefined;
                 const previousCachedModule = cachedComponent.modules.get(moduleInfo.moduleId);
                 if (previousCachedModule != null && previousCachedModule.downloadModuleInfo.moduleVersion === moduleInfo.moduleVersion && previousCachedModule.dataEventId === moduleInfo.dataEventId) {
                     // 更新されていない
+                    moduleInfo.blocks = undefined;
                     return;
                 }
+                let moduleData = Buffer.concat(moduleInfo.blocks as Buffer[]);
+                moduleInfo.blocks = undefined;
                 if (moduleInfo.compressionType === CompressionType.Zlib) {
                     moduleData = Buffer.from(pako.inflate(moduleData));
                 }

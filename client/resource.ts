@@ -7,6 +7,15 @@ const trace = getTrace("resource");
 const log = getLog("resource");
 const error = getError("resource");
 
+function decodeBase64(value: string): Uint8Array<ArrayBuffer> {
+    const binary = window.atob(value);
+    const bytes = new Uint8Array(binary.length);
+    for (let i = 0; i < binary.length; i++) {
+        bytes[i] = binary.charCodeAt(i);
+    }
+    return bytes;
+}
+
 type Module = {
     moduleId: number,
     files: ReadonlyMap<string | null, CachedFile>,
@@ -483,7 +492,7 @@ export class Resources {
                 files: new Map(msg.files.map(file => ([file.contentLocation?.toLowerCase() ?? null, {
                     contentLocation: file.contentLocation,
                     contentType: file.contentType,
-                    data: Uint8Array.from(window.atob(file.dataBase64), c => c.charCodeAt(0)),
+                    data: decodeBase64(file.dataBase64),
                     blobUrl: new Map(),
                 }]))),
                 version: msg.version,
