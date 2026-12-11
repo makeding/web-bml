@@ -1227,7 +1227,8 @@ export class BrowserAPI {
             if (groups == null) {
                 return NaN;
             }
-            return playRomSound(Number.parseInt(groups.soundID), this.audioNodeProvider.getAudioDestinationNode()) ? 1 : NaN;
+            return playRomSound(Number.parseInt(groups.soundID), this.audioNodeProvider.getAudioDestinationNode(),
+                source => this.audioNodeProvider.trackAudioSource?.(source)) ? 1 : NaN;
         },
         getBrowserVersion(): string[] {
             return ["BMLHTML", "BMLHTML", "001", "000"];

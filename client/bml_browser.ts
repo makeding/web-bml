@@ -12,15 +12,30 @@ import { Resources } from "./resource";
 
 export interface AudioNodeProvider {
     getAudioDestinationNode(): AudioNode;
+    trackAudioSource?(source: AudioBufferSourceNode): void;
 }
 
 class DefaultAudioNodeProvider implements AudioNodeProvider {
-    private audioContext: AudioContext = new AudioContext();
+    private audioContext?: AudioContext;
+    private activeSources = 0;
+    private audioTransition: Promise<void> = Promise.resolve();
     public getAudioDestinationNode(): AudioNode {
+        this.audioContext ??= new AudioContext();
         return this.audioContext.destination;
     }
+    public trackAudioSource(source: AudioBufferSourceNode): void {
+        const context = this.audioContext!;
+        this.activeSources++;
+        this.audioTransition = this.audioTransition.then(() =>
+            context.state === "suspended" ? context.resume() : undefined);
+        source.addEventListener("ended", () => {
+            this.activeSources--;
+            this.audioTransition = this.audioTransition.then(() =>
+                this.activeSources === 0 && context.state === "running" ? context.suspend() : undefined);
+        }, { once: true });
+    }
     public destroy(): void {
-        this.audioContext.close();
+        this.audioContext?.close();
     }
 }
 
@@ -129,6 +144,8 @@ export type BMLBrowserProfile = "C" | "A" | "BS" | "CS" | "";
 interface BMLBrowserEventMap {
     // 読み込まれたとき
     "load": CustomEvent<{ resolution: { width: number, height: number }, displayAspectRatio: { numerator: number, denominator: number }, profile: BMLBrowserProfile }>;
+    /** The document scripts and its onload handler have completed. */
+    "loadcomplete": CustomEvent<void>;
     // invisibleが設定されているときtrue
     "invisible": CustomEvent<boolean>;
     /**
@@ -309,6 +326,7 @@ export class BMLBrowser {
     }
 
     public async destroy(): Promise<void> {
+        this.content.cancelInitialDataButton();
         for (const font of this.fonts) {
             document.fonts.delete(font);
         }

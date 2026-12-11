@@ -1445,7 +1445,8 @@ export namespace BML {
                         if (data == null) {
                             return;
                         }
-                        this.audioBufferSourceNode = playAIFF(this.ownerDocument.audioNodeProvider.getAudioDestinationNode(), Buffer.from(data)) ?? undefined;
+                        this.audioBufferSourceNode = playAIFF(this.ownerDocument.audioNodeProvider.getAudioDestinationNode(), Buffer.from(data),
+                            source => this.ownerDocument.audioNodeProvider.trackAudioSource?.(source)) ?? undefined;
                         this.node.setAttribute("streamstatus", "play");
                         if (this.audioBufferSourceNode != null) {
                             const sourceNode = this.audioBufferSourceNode;

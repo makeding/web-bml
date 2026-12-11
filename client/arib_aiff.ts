@@ -86,7 +86,7 @@ function decodeAIFF(aiff: Buffer): { comm: COMM, soundData: Buffer } | null {
     return { comm, soundData };
 }
 
-export function playAIFF(destination: AudioNode, aiff: Buffer): AudioBufferSourceNode | null {
+export function playAIFF(destination: AudioNode, aiff: Buffer, trackSource?: (source: AudioBufferSourceNode) => void): AudioBufferSourceNode | null {
     const a = decodeAIFF(aiff);
     if (a == null) {
         return null;
@@ -108,6 +108,7 @@ export function playAIFF(destination: AudioNode, aiff: Buffer): AudioBufferSourc
     const source = destination.context.createBufferSource();
     source.buffer = buffer;
     source.connect(destination);
+    trackSource?.(source);
     source.start(0);
     return source;
 }

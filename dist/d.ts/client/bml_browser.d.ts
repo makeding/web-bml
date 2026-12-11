@@ -5,6 +5,7 @@ import { Content } from "./content";
 import { NVRAM } from "./nvram";
 export interface AudioNodeProvider {
     getAudioDestinationNode(): AudioNode;
+    trackAudioSource?(source: AudioBufferSourceNode): void;
 }
 export interface Indicator {
     setUrl(name: string, loading: boolean): void;
@@ -89,6 +90,8 @@ interface BMLBrowserEventMap {
         };
         profile: BMLBrowserProfile;
     }>;
+    /** The document scripts and its onload handler have completed. */
+    "loadcomplete": CustomEvent<void>;
     "invisible": CustomEvent<boolean>;
     /**
      * 動画の位置や大きさが変わった際に呼ばれるイベント

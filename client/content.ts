@@ -872,6 +872,7 @@ export class Content {
                 this.eventQueue.unlockSyncEventQueue();
             }
         }
+        this.bmlEventTarget.dispatchEvent<"loadcomplete">(new CustomEvent("loadcomplete"));
         trace("START PROC EVQ");
         if (await this.eventQueue.processEventQueue()) {
             return true;
@@ -1013,6 +1014,31 @@ export class Content {
     }
 
     private keyProcessStatus?: KeyProcessStatus;
+    private initialDataObserver?: MutationObserver;
+
+    /** Deliver the host's initial data-button press once the application subscribes. */
+    public requestInitialDataButton(onDelivered: () => void): void {
+        this.cancelInitialDataButton();
+        const deliver = () => {
+            const target = this.documentElement.querySelector(
+                'beitem[type="DataButtonPressed"][subscribe="subscribe"][onoccur]',
+            );
+            if (!target) return;
+            this.cancelInitialDataButton();
+            this.eventDispatcher.dispatchDataButtonPressedEvent();
+            onDelivered();
+        };
+        this.initialDataObserver = new MutationObserver(deliver);
+        this.initialDataObserver.observe(this.documentElement, {
+            subtree: true, childList: true, attributes: true, attributeFilter: ["subscribe"],
+        });
+        deliver();
+    }
+
+    public cancelInitialDataButton(): void {
+        this.initialDataObserver?.disconnect();
+        this.initialDataObserver = undefined;
+    }
 
     public processKeyDown(k: AribKeyCode) {
         if (k === AribKeyCode.DataButton) {

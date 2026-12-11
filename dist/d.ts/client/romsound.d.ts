@@ -1,2 +1,2 @@
-export declare function playRomSound(soundId: number, destination: AudioNode): boolean;
+export { playRomSound } from 'aribromsound';
 //# sourceMappingURL=romsound.d.ts.map

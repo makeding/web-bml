@@ -87,6 +87,10 @@ export declare class Content {
     private launchDocumentAsync;
     private findNavIndex;
     private keyProcessStatus?;
+    private initialDataObserver?;
+    /** Deliver the host's initial data-button press once the application subscribes. */
+    requestInitialDataButton(onDelivered: () => void): void;
+    cancelInitialDataButton(): void;
     processKeyDown(k: AribKeyCode): void;
     private focusNextNavIndex;
     focusFragment(fragment: string): void;
